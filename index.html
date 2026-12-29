@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Blocks every network request the page could make, so quests cannot leave the browser. -->
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1217">
 <title>Revenant — a quest log that rewards coming back</title>
 <meta name="description" content="A quest log for work you keep abandoning. Light a fire for each project, write the next small step, and earn more every time you come back. Free, no account.">
 <link rel="canonical" href="https://vj-madhu-dath.github.io/revenant/">
@@ -15,511 +15,80 @@
 <meta property="og:image" content="https://vj-madhu-dath.github.io/revenant/assets/example.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='7' fill='%2317110d'/%3E%3Cpath d='M20 5c2 8 10 11 10 20a10 10 0 0 1-20 0c0-5 4-7 5-12 3 2 5 4 5 8 2-4 2-9 0-16z' fill='%23ff7a3c'/%3E%3C/svg%3E">
-<style>
-:root{
-  --night:#0d1217; --wood:#1d1612; --wood-hi:#4a392b; --gold:#b99b63; --gold-hi:#ead6a4;
-  --bone:#ddd2bb; --dim:#a39880; --ink:#2f1c0e; --ink-2:#6a4a2c; --rust:#8c2f12;
-  --ember:#ff7a3c; --verdigris:#93bba8;
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .03 0 0 0 0 .02 1.6 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='400' height='300' filter='url(%23f)'/%3E%3C/svg%3E");
-  --vellum:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014' numOctaves='5' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .25 0 0 0 0 .1 1.5 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='500' height='500' filter='url(%23f)'/%3E%3C/svg%3E");
-}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{background:var(--night);color:var(--bone);font:17px/1.45 "Hoefler Text","Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;overflow:hidden}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0}
-:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
-#world{position:fixed;inset:0;width:100%;height:100%}
-.app{position:relative;height:100%;display:grid;grid-template-columns:284px minmax(0,1fr) 410px;gap:20px;padding:20px}
-h1,h2,h3{font-weight:400;line-height:1.15;text-wrap:balance}
-
-/* carved frame, shared by both panels */
-.frame{position:relative;min-height:0;background:var(--grain),linear-gradient(#2c221ae8,#17110dee);border:1px solid #070504;
-  box-shadow:0 0 0 1px #6d5638,0 0 0 6px #1b1410,0 0 0 7px #7d6442,0 18px 50px #000b,inset 0 0 40px #000a}
-.corner{position:absolute;width:42px;height:42px;fill:none;stroke:var(--gold);stroke-width:1.5;pointer-events:none;z-index:2}
-.corner:nth-of-type(1){left:-10px;top:-10px}
-.corner:nth-of-type(2){right:-10px;top:-10px;transform:scaleX(-1)}
-.corner:nth-of-type(3){left:-10px;bottom:-10px;transform:scaleY(-1)}
-.corner:nth-of-type(4){right:-10px;bottom:-10px;transform:scale(-1)}
-
-/* character */
-.hero-in{height:100%;overflow:auto;padding:16px;scrollbar-width:thin;scrollbar-color:#6d5638 transparent}
-.portrait{display:block;width:100%;height:210px;border:1px solid #000;box-shadow:0 0 0 1px #7d6442,inset 0 0 20px #000}
-.who{width:100%;text-align:center;background:none;border:0;border-bottom:1px solid transparent;font-size:25px;color:var(--gold-hi);margin-top:10px;padding:0}
-.who:hover{border-color:#7d644288}
-.rank{text-align:center;color:var(--dim);font-size:15px}
-.bar{height:9px;margin:10px 0 3px;background:#0a0705;border:1px solid #7d6442;padding:1px}
-.bar i{display:block;height:100%;background:linear-gradient(#ffb06a,#b9471a);box-shadow:0 0 9px #ff7a3c88;transition:width .6s}
-.xp{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
-.shields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px;text-align:center;font-size:14px;color:var(--dim)}
-.shields svg{display:block;width:54px;margin:2px auto 0;overflow:visible}
-.shields,.xp,.rank,.facts,.relic{font-variant-numeric:lining-nums tabular-nums}
-.shields text{font-size:21px;fill:var(--gold-hi);text-anchor:middle}
-.rule{display:flex;align-items:center;gap:10px;color:var(--gold-hi);font-size:17px;margin:14px 0 9px}
-.rule:before,.rule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#8f744b)}
-.rule:after{transform:scaleX(-1)}
-.sigils{display:flex;justify-content:space-between}
-.sigil{width:44px;height:44px;border-radius:50%;padding:7px;background:radial-gradient(#26150e,#080605);box-shadow:0 0 0 1px #7d6442,0 0 0 3px #120d0a,0 0 0 4px #4f3e2a}
-.sigil svg,.tip svg{width:100%;height:100%;fill:none;stroke:#7b6b54;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
-.sigil.on svg,.tip svg{stroke:#ffa06a;filter:drop-shadow(0 0 3px #ff4a1a) drop-shadow(0 0 7px #ff4a1a)}
-.sigil:hover{box-shadow:0 0 0 1px var(--gold-hi),0 0 0 3px #120d0a,0 0 0 4px #7d6442}
-.relic{display:grid;grid-template-columns:24px 1fr auto;gap:9px;align-items:center;padding:5px 0;font-size:15.5px}
-.relic svg{width:24px;fill:none;stroke:#8d7a5c;stroke-width:1.6}
-.relic.open svg{stroke:var(--gold-hi);filter:drop-shadow(0 0 4px #ffb06a)}
-.relic input{width:100%;min-width:0;background:none;border:0;border-bottom:1px solid #6d563866;padding:1px 0}
-.relic input::placeholder{color:#a08f74;font-style:italic}
-.relic span,.relic button{font-size:14px;color:var(--dim);white-space:nowrap}
-.relic button{color:var(--ember);text-decoration:underline;text-underline-offset:3px}
-
-.tip{position:fixed;z-index:20;width:290px;padding:15px 17px;background:#0c0a0af2;border:1px solid #8f744b;box-shadow:0 0 0 4px #0c0a0acc,0 0 0 5px #4f3e2a,0 16px 40px #000c;font-size:15.5px}
-.tip[hidden]{display:none}
-.tip svg{float:right;width:52px;height:52px;margin:-2px -2px 4px 10px}
-.tip h3{font-size:21px;color:#fff3d8}
-.tip small{display:block;font-size:14px;color:var(--verdigris);margin-bottom:9px}
-.tip p+p{margin-top:9px;color:var(--dim)}
-.tip .btn{margin-top:12px}
-
-/* scene */
-.scene{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
-.title{text-align:center;padding-top:6px;text-shadow:0 2px 14px #000,0 0 3px #000}
-.title h1{font-size:42px;color:#f4e6c4}
-.title p{color:#e4d9c2;font-style:italic}
-.notice{align-self:center;max-width:460px;text-align:center;padding:14px 34px;background:linear-gradient(90deg,transparent,#0b0807e6 18%,#0b0807e6 82%,transparent);font-size:18px;opacity:0;transition:opacity .5s;pointer-events:none}
-.notice.show{opacity:1}
-.notice b{display:block;font-weight:400;font-size:27px;color:#ffc48e}
-.pits{display:flex;justify-content:center;align-items:flex-end;gap:2%;padding-bottom:12px}
-.pit{flex:1 1 0;min-width:0;max-width:230px;padding:0;text-align:center;margin-bottom:56px}
-.pit:nth-child(2){margin-bottom:0}
-.pit .fire{display:block;height:150px}
-.plate{display:block;padding:9px 10px 10px;background:#0c0a09d9;border:1px solid #5d4a31;box-shadow:0 0 0 3px #0c0a0999;transition:border-color .2s}
-.pit:hover .plate{border-color:var(--gold)}
-.pit[aria-pressed=true] .plate{border-color:var(--gold-hi);box-shadow:0 0 0 3px #0c0a09cc,0 0 0 4px #7d6442}
-.plate b{font-weight:400;font-size:18px;line-height:1.2;color:#f6ead0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.plate span{display:block;line-height:1.25;margin-top:3px;font-size:14.5px;color:#c0b59c}
-.plate .warn{color:#ffa273}
-
-/* journal */
-.journal{display:flex;flex-direction:column;padding:12px 14px 16px}
-.tabs{display:flex;justify-content:center;gap:12px;padding-bottom:12px}
-.btn{position:relative;isolation:isolate;padding:9px 26px;color:var(--gold-hi);background:#8f744b;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
-.btn:before{content:"";position:absolute;inset:1.5px;z-index:-1;clip-path:inherit;background:var(--grain),linear-gradient(#4a392b,#231a14)}
-.btn:hover:before{background:var(--grain),linear-gradient(#66503a,#33261c)}
-.btn:focus-visible{outline:0;background:#fff3cf;color:#fff}
-.btn:active{transform:translateY(1px)}
-.tabs .btn{padding:6px 26px;color:var(--dim)}
-.tabs [aria-selected=true]{color:#fff3d8;background:var(--gold-hi)}
-.btn.main{display:block;width:100%;padding:12px;font-size:19px;color:#fff0d8;background:#ffb27a}
-.btn.main:before{background:linear-gradient(#a33d17,#5c1c0a)}
-.btn.main:hover:before{background:linear-gradient(#c04c1f,#74260f)}
-.page{position:relative;flex:1;min-height:0;color:var(--ink);isolation:isolate}
-.page:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--vellum),radial-gradient(#ecd9ac,#d5b97f 75%,#a67f49);box-shadow:inset 0 0 34px #6b401599;filter:url(#rough)}
-.page-in{height:100%;overflow:auto;padding:26px 28px;scrollbar-width:thin;scrollbar-color:#8b683c transparent}
-.page h2{font-size:29px;overflow-wrap:anywhere}
-.page h3{font-size:18px;color:var(--rust);margin:20px 0 3px}
-.page hr{border:0;height:3px;margin:13px 0;border-top:1px solid #6a4a2c;border-bottom:1px solid #6a4a2c55}
-.step{font-size:23px;font-style:italic;line-height:1.3;overflow-wrap:anywhere}
-.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:18px 0}
-.facts dt{color:var(--ink-2)} .facts dd{margin:0}
-.page label{display:block;margin:17px 0 4px;color:var(--rust);font-size:18px}
-.page input,.page textarea{width:100%;padding:9px 11px;background:#fff4d366;border:1px solid #84623a;resize:vertical}
-.page input:focus,.page textarea:focus{outline:2px solid var(--rust);outline-offset:0;background:#fff8e2aa}
-.page ::placeholder{color:#75583a;font-style:italic}
-.page .btn.main{margin-top:18px}
-.links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 24px;margin-top:14px}
-.links button{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;padding:3px}
-.links button:hover{color:var(--rust)}
-.page :focus-visible{outline-color:var(--rust)}
-.row{display:flex;gap:10px;align-items:baseline}.row span{flex:1;min-width:0}.row input{flex:1;min-width:0}.row .btn{padding:8px 22px}
-.btn.wide{display:block;width:100%;padding:11px;margin-top:12px}
-.drop{font-size:14px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}.drop:hover{color:var(--rust)}
-.clock{font-size:52px;line-height:1.1;font-variant-numeric:lining-nums tabular-nums}
-.page .bar{background:#5c3d2055;border-color:#6a4a2c}
-.log{list-style:none;padding:0;font-size:16px}
-.log li{padding:5px 0;border-bottom:1px solid #6a4a2c44;overflow-wrap:anywhere}
-.log small{display:block;font-size:14px;color:var(--ink-2)}
-.err{color:var(--rust);margin-top:6px}
-
-@media(max-width:1180px){.app{grid-template-columns:262px minmax(0,1fr) 350px;gap:16px}.page-in{padding:22px}.plate b{font-size:16px}}
-@media(max-width:980px){
-  body{overflow:auto}
-  .app{height:auto;grid-template-columns:minmax(0,1fr);gap:26px}
-  .scene{order:-1;height:78vh;min-height:500px}
-  .journal{order:0;min-height:480px}.hero{order:1}
-  .pits{gap:8px}.pit{margin-bottom:26px}.pit .fire{height:110px}.plate{padding:7px 5px}.portrait{height:240px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Revenant", "url": "https://vj-madhu-dath.github.io/revenant/", "description": "A quest log for work you keep abandoning. Light a fire for each project, write the next small step, and earn more every time you come back. Free, no account.", "applicationCategory": "ProductivityApplication", "operatingSystem": "Any modern web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="rough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
-  <symbol id="cor" viewBox="0 0 42 42"><path d="M2 40V9L9 2h31M7 34V12l5-5h22M7 20c8 0 13-5 13-13M12 12l9 9M21 17l4 4-4 4-4-4z"/></symbol>
-</svg>
-<canvas id="world" aria-hidden="true"></canvas>
-<div class="app">
-  <aside class="frame hero" aria-label="Character">
-    <svg class="corner"><use href="#cor"/></svg><svg class="corner"><use href="#cor"/></svg><svg class="corner"><use href="#cor"/></svg><svg class="corner"><use href="#cor"/></svg>
-    <div class="hero-in" id="hero"></div>
-  </aside>
-  <main class="scene">
-    <header class="title"><h1>Revenant</h1><p>One who comes back</p></header>
-    <div class="notice" id="notice" role="status"></div>
-    <div class="pits" id="pits"></div>
-  </main>
-  <section class="frame journal" aria-label="Journal">
-    <svg class="corner"><use href="#cor"/></svg><svg class="corner"><use href="#cor"/></svg><svg class="corner"><use href="#cor"/></svg><svg class="corner"><use href="#cor"/></svg>
-    <div class="tabs" role="tablist"><button class="btn" role="tab" data-act="tab" data-v="quest">Quest</button><button class="btn" role="tab" data-act="tab" data-v="records">Records</button></div>
-    <div class="page"><div class="page-in" id="page"></div></div>
-  </section>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5c2 8 10 11 10 20a10 10 0 0 1-20 0c0-5 4-7 5-12 3 2 5 4 5 8 2-4 2-9 0-16z" fill="#ff7a3c"/></svg><span>Revenant</span></a>
+<nav aria-label="Main"><a href="./" aria-current="page">Home</a><a href="blog/">Guides</a><a href="about.html">About</a></nav>
+<a class="btn primary go" href="app/">Open your quests</a>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap hero-grid">
+<div class="hero-note">
+<h1>Come back to what you abandoned</h1>
+<p>Revenant is a quest log for the projects you keep dropping. Each one is a fire. Leave it and it fades, but coming back earns more every time.</p>
+<p class="actions"><a class="btn primary" href="app/">Open your quests</a> <a class="btn" href="#how">See how it works</a></p>
+<p class="small">Free. No account. No streaks to break.</p>
 </div>
-<div class="tip" id="tip" hidden></div>
-<input type="file" id="file" accept=".json" hidden>
+<a class="hero-pic" href="app/"><img src="assets/example.jpg" width="1200" height="630" alt="Three quests as campfires before a ruined abbey. Two burn bright; the third has gone out and a Hollow Monk waits there." fetchpriority="high"></a>
+</div></section>
 
-<script>
-/* ---------- Rules: change the numbers here ---------- */
-const R = {
-  startXP:5,
-  baseRate:2, growth:1,                    // XP a minute = baseRate + growth * log2(visit): 2, 3, 3.6, 4, 4.3 ... 5 at the 8th
-  countsAfter:10,                          // minutes before a return counts
-  dayBonus:5, dayBonusMax:25, creatureXP:20, finishXP:40, stepXP:5, buryXP:15,
-  restMinutes:30,                          // a shorter gap is a rest, not a return
-  sessionCap:90,                           // a forgotten session never counts more than this
-  fireDays:3
-};
-const MIN=6e4, HOUR=36e5, DAY=864e5, KEY='revenant.v1';
-const ABILITIES=[
-  {name:'Ember Memory',need:1,kind:'Always active',text:'Your fires remember you. They take four days to go out instead of three.',svg:'<path d="M20 5c2 8 10 11 10 20a10 10 0 0 1-20 0c0-5 4-7 5-12 3 2 5 4 5 8 2-4 2-9 0-16z"/><circle cx="20" cy="20" r="18"/>'},
-  {name:'Kindle',need:3,kind:'Once a day',every:DAY,text:'Bring one fire back to full brightness without working on it.',svg:'<path d="M20 3v13M20 24v13M3 20h13M24 20h13M8 8l7 7M25 25l7 7M32 8l-7 7M15 25l-7 7"/><circle cx="20" cy="20" r="4"/>'},
-  {name:'Last Rites',need:6,kind:'Always active',text:'Letting go is work too. Laying a quest to rest earns '+R.buryXP+' XP.',svg:'<path d="M20 4v32M11 13h18M8 36h24M13 28c4-4 10-4 14 0"/><circle cx="20" cy="13" r="7"/>'},
-  {name:'Time Ward',need:10,kind:'Once a week',every:7*DAY,text:'Take a guilt-free evening off. Every fire holds as it is for a full day.',svg:'<circle cx="20" cy="20" r="17"/><path d="M12 9h16L12 31h16zM20 3v4M20 33v4M3 20h4M33 20h4"/>'},
-  {name:'Fourth Torch',need:20,kind:'Always active',text:'You have proved you come back. Keep four quests alight instead of three.',svg:'<path d="M8 34V17M16 34V13M24 34V13M32 34V17M8 13c-3-4 0-6 0-8 3 3 3 5 0 8M16 9c-2-3 0-5 0-6 2 2 2 4 0 6M24 9c-2-3 0-5 0-6 2 2 2 4 0 6M32 13c-3-4 0-6 0-8 3 3 3 5 0 8M5 34h30"/>'}
-];
-const RELIC_LEVELS=[3,5,8];
-const CREATURES=['Barrow Hound','Fen Wight','Hollow Monk','Pale Stag','Ash Crow','Grave Hare'];
+<section id="how"><div class="wrap">
+<h2>Light it, leave it, return</h2>
+<ol class="notes">
+<li><h3>Light a fire</h3><p>Name the project and write the first small step. You can keep three going at once.</p></li>
+<li><h3>Make camp when you stop</h3><p>Before you go, write where to pick up. That note is the first thing you’ll see next time.</p></li>
+<li><h3>Come back</h3><p>Work for ten minutes and the return counts. Your rate goes up, and it stays up for that quest.</p></li>
+</ol>
+</div></section>
 
-/* ---------- State ---------- */
-const fresh=()=>({name:'Wanderer',xp:0,returns:0,minutes:0,slain:0,quests:[],done:[],graves:[],relics:RELIC_LEVELS.map(()=>({name:'',claimed:0})),used:{}});
-const valid=s=>s&&['quests','done','graves','relics'].every(k=>Array.isArray(s[k]))&&['xp','returns'].every(k=>Number.isFinite(s[k]));
-let S=load(), sel=0, tab='quest', mode='', noticeTimer;
-if(active()) sel=active().slot; else if(S.quests[0]) sel=S.quests[0].slot;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return valid(s)?{...fresh(),...s}:fresh()}catch{return fresh()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{notice('Not saved','Your browser is blocking storage for this page.')}}
-function active(){return S.quests.find(q=>q.session)}
-const at=i=>S.quests.find(q=>q.slot===i);
-const has=i=>S.returns>=ABILITIES[i].need;
-const slots=()=>Math.max(has(4)?4:3,...S.quests.map(q=>q.slot+1));
-const need=l=>150+75*(l-1);
-function level(){let l=1,x=S.xp;while(x>=need(l)){x-=need(l);l++}return{l,x,of:need(l)}}
-const life=()=>(R.fireDays+(has(0)?1:0))*DAY;
-const heat=q=>q.session?1:Math.max(0,Math.min(1,1-(Date.now()-q.litAt)/life()));
-const creature=q=>CREATURES[q.id%CREATURES.length];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const plural=(n,w)=>n+' '+w+(n===1?'':'s');
-function span(ms){return ms<HOUR?plural(Math.max(1,Math.round(ms/MIN)),'minute'):ms<DAY?plural(Math.round(ms/HOUR),'hour'):plural(Math.floor(ms/DAY),'day')}
-const date=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
-const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
-function fireWord(q){const h=heat(q);return q.session?'You are here':h>.66?'Burning bright':h>.33?'Burning low':h>0?'Nearly out':creature(q)+' waits'}
+<section class="band"><div class="wrap split">
+<div><h2>Returning pays better than starting</h2>
+<p>A new project is exciting for free. The hard part is the third visit, or the seventh, so that is where the reward grows.</p>
+<p>A long gap doesn’t cost you anything you’ve earned. Each full day away adds 5 XP to your next return, up to 25.</p>
+<p><a href="blog/coming-back.html">How returns are counted</a></p></div>
+<div class="table-wrap"><table>
+<caption>What a minute of work earns on one quest</caption>
+<thead><tr><th scope="col">Visit</th><th scope="col">XP a minute</th></tr></thead>
+<tbody>
+<tr><th scope="row">First session</th><td>2</td></tr>
+<tr><th scope="row">1st return</th><td>3</td></tr>
+<tr><th scope="row">2nd return</th><td>3.6</td></tr>
+<tr><th scope="row">3rd return</th><td>4</td></tr>
+<tr><th scope="row">5th return</th><td>4.6</td></tr>
+<tr><th scope="row">7th return</th><td>5</td></tr>
+</tbody></table></div>
+</div></section>
 
-/* ---------- Game actions ---------- */
-function gain(xp){
-  const a=level().l,r=S.returns;
-  return {xp,apply(countReturn){S.xp+=xp;if(countReturn)S.returns++;
-    const b=level().l, un=ABILITIES.find(x=>x.need>r&&x.need<=S.returns);
-    if(un)return ['You learned '+un.name,un.text];
-    if(b>a){const i=RELIC_LEVELS.findIndex(l=>l>a&&l<=b);return ['You reached level '+b,i>=0?'A relic has opened.':'']}
-    return null}};
-}
-function begin(q){
-  const now=Date.now(),gap=now-q.campedAt,p=q.last;
-  if(p&&gap<R.restMinutes*MIN) q.session={...p,start:now};
-  else q.session={start:now,ret:!!p,carried:0,counted:false,days:p?Math.floor(gap/DAY):0,cold:p?heat(q)===0:false};
-}
-// s is the running session, or the last one when resting
-const rate=(q,s)=>Math.round((R.baseRate+R.growth*Math.log2(1+(s.ret?q.returns+(s.counted?0:1):0)))*10)/10;
-const nextRate=q=>rate(q,{ret:true});
-const minutes=s=>Math.min(R.sessionCap,Math.floor((Date.now()-s.start)/MIN));
-function endSession(q){
-  const s=q.session,m=minutes(s),total=s.carried+m;
-  let xp=Math.round(m*rate(q,s)),counted=false,slain=false;
-  if(s.ret&&!s.counted&&total>=R.countsAfter){
-    counted=true;xp+=Math.min(R.dayBonusMax,s.days*R.dayBonus);
-    if(s.cold){slain=true;xp+=R.creatureXP;S.slain++}
-    q.returns++;
-  }
-  S.minutes+=m;q.minutes+=m;
-  q.last={ret:s.ret,carried:total,counted:s.counted||counted,days:s.days,cold:s.cold};
-  delete q.session;q.campedAt=q.litAt=Date.now();
-  return{xp,counted,slain,m};
-}
-const A={
-  tab(v){tab=v;mode=''},
-  pit(v){sel=+v;tab='quest';mode=''},
-  light(){
-    const n=val('qname'),s=val('qstep');
-    if(!n||!s)return fail(n?'qstep':'qname',n?'Write the first small step.':'Give the quest a name.');
-    if(active())return fail('qname','Make camp at your current quest first.');
-    const now=Date.now(),q={id:now,slot:sel,name:n,note:s,createdAt:now,campedAt:now,litAt:now,returns:0,minutes:0,log:[]};
-    begin(q);S.quests.push(q);
-    const up=gain(R.startXP).apply();notice(...(up||['A fire is lit','+'+R.startXP+' XP. The real reward is for coming back.']));
-  },
-  resume(){if(active())return;begin(at(sel));mode=''},
-  step(){
-    const q=at(sel);if(!q.session||!q.note)return;
-    q.log.unshift({t:Date.now(),note:q.note});q.log.length=Math.min(q.log.length,100);
-    q.note=(q.steps||[]).shift()||'';
-    const up=gain(R.stepXP).apply();
-    notice(up?up[0]:'Step done','+'+R.stepXP+' XP. '+(up?up[1]:q.note?'Next: '+q.note:'What comes next?'));
-  },
-  add(){
-    const n=val('newstep');if(!n)return fail('newstep','Write a step first.','adderr');
-    const q=at(sel);if(q.note)(q.steps??=[]).push(n);else q.note=n;
-  },
-  drop(v){at(sel).steps.splice(+v,1)},
-  camp(){
-    const n=val('next');if(!n)return fail('next','Leave yourself the next small step.');
-    const q=at(sel);
-    const r=endSession(q);q.note=n;
-    const up=gain(r.xp).apply(r.counted);
-    notice(...(up?[up[0],'+'+r.xp+' XP. '+up[1]]:[r.slain?creature(q)+' is slain':r.counted?'You came back':'Camp is made','+'+r.xp+' XP for '+plural(r.m,'minute')+'.']));
-  },
-  ask(v){mode=v;},
-  cancel(){mode=''},
-  finish(){
-    const q=at(sel),r=q.session?endSession(q):{xp:0};
-    S.quests=S.quests.filter(x=>x!==q);S.done.unshift({name:q.name,t:Date.now(),returns:q.returns});
-    const up=gain(r.xp+R.finishXP).apply(r.counted);mode='';
-    notice(up?up[0]:'Quest finished','+'+(r.xp+R.finishXP)+' XP. '+(up?up[1]:''));
-  },
-  bury(){
-    const why=val('why');if(!why)return fail('why','One line is enough.');
-    const q=at(sel),r=q.session?endSession(q):{xp:0},xp=r.xp+(has(2)?R.buryXP:0);
-    S.quests=S.quests.filter(x=>x!==q);S.graves.unshift({name:q.name,why,t:Date.now()});
-    const up=gain(xp).apply(r.counted);mode='';
-    notice(up?up[0]:'Laid to rest',(xp?'+'+xp+' XP. ':'')+'The torch is yours again.');
-  },
-  use(v){
-    if(!ready(+v))return;
-    if(v==='1'){const q=at(sel);if(!q||q.session)return;q.litAt=Date.now();notice('Kindled',q.name+' burns bright again.')}
-    if(v==='3'){S.quests.forEach(q=>q.litAt+=DAY);notice('The ward holds','Your fires will not fade for a day. Rest well.')}
-    S.used[v]=Date.now();hideTip(true);
-  },
-  claim(v){S.relics[v].claimed=Date.now();notice('Relic claimed',S.relics[v].name+'. You earned it.')},
-  backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='revenant-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)},
-  restore(){document.getElementById('file').click()}
-};
-const ready=i=>has(i)&&(!S.used[i]||Date.now()-S.used[i]>=ABILITIES[i].every);
-const $=id=>document.getElementById(id);
-const val=id=>$(id).value.trim();
-function fail(id,msg,box='err'){const e=$(box);e.textContent=msg;$(id).focus();return false}
-function notice(h,t=''){const n=$('notice');n.innerHTML='<b>'+esc(h)+'</b>'+esc(t);n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),6500)}
+<section><div class="wrap split">
+<div><h2>A cold fire is worth relighting</h2>
+<p>After three days a fire goes out and a creature moves in. You don’t lose the quest, your steps or your experience. Go back, work for ten minutes, and the creature falls for another 20 XP.</p>
+<p><a href="blog/fading-fires.html">Fires and creatures</a></p></div>
+<blockquote class="page"><p>You were about to</p><p><em>Describe the village in one paragraph</em></p></blockquote>
+</div></section>
 
-/* ---------- Views ---------- */
-const PORTRAIT=`<svg class="portrait" viewBox="0 0 250 210" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A hooded revenant by firelight">
-<defs><radialGradient id="pb" cx=".7" cy=".25" r=".9"><stop offset="0" stop-color="#8aa3a6"/><stop offset=".4" stop-color="#3f5760"/><stop offset="1" stop-color="#101a20"/></radialGradient>
-<linearGradient id="ph" x1="0" x2="1"><stop offset="0" stop-color="#8d4524"/><stop offset=".25" stop-color="#3c2a24"/><stop offset=".7" stop-color="#1a1b1f"/><stop offset="1" stop-color="#4c626a"/></linearGradient>
-<linearGradient id="pf" x1="0" x2="1"><stop offset="0" stop-color="#c06a3a"/><stop offset=".45" stop-color="#4a2a1e"/><stop offset="1" stop-color="#0c0a0b"/></linearGradient>
-<filter id="paint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".03 .07" numOctaves="3" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter></defs>
-<rect width="250" height="210" fill="url(#pb)"/><circle cx="183" cy="48" r="25" fill="#dfe3d2" opacity=".75"/>
-<g filter="url(#paint)"><path d="M0 130l35-34 25 18 40-40 50 46 40-30 60 40v90H0z" fill="#24363e"/>
-<path d="M18 215c4-46 28-62 62-74 5-56 18-105 50-115 34 14 46 62 48 114 32 12 52 32 58 75z" fill="url(#ph)"/>
-<path d="M127 50c-24 16-31 60-24 88 6 16 16 25 27 25s23-9 28-26c6-30-3-72-31-87z" fill="#070606"/>
-<path d="M112 92c0-14 8-22 17-23 10 2 17 12 17 26 0 20-7 40-17 46-11-7-17-28-17-49z" fill="url(#pf)"/>
-<path d="M110 88c8-5 14-4 19 2 5-5 11-6 18-1l-2 10-14-2-4 18-4-18-13 2z" fill="#0b0707"/>
-<path d="M124 28c-26 24-36 66-34 110M137 30c25 25 33 66 31 108M80 146c20 26 76 28 100 0M60 158c-10 14-14 30-15 52M198 158c8 14 12 30 14 52" stroke="#a96a41" stroke-width="2" fill="none" opacity=".6"/></g>
-<path d="M115 97h8M136 97h7" stroke="#ff9a55" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #ff5a1f)"/>
-<path d="M130 168l9 10-9 13-9-13z" fill="#2a0e07" stroke="#e8bd72" stroke-width="2"/><circle cx="130" cy="179" r="3" fill="#ff7a3c"/></svg>`;
-const shield=(n,l)=>`<div>${l}<svg viewBox="0 0 54 58"><path d="M27 2l23 6v22c0 13-10 21-23 26C14 51 4 43 4 30V8z" fill="#3a3c3d" stroke="#8d8b80" stroke-width="1.5"/><path d="M27 6l19 5v19c0 11-8 17-19 22z" fill="#54575666"/><text x="27" y="34">${n}</text></svg></div>`;
-function viewHero(){
-  const v=level();
-  $('hero').innerHTML=PORTRAIT+`<input class="who" id="who" maxlength="24" aria-label="Your name" value="${esc(S.name)}">
-  <p class="rank">${ord(v.l)} level Revenant</p>
-  <div class="bar"><i style="width:${v.x/v.of*100}%"></i></div><div class="xp"><span>Experience</span><span>${v.x} / ${v.of}</span></div>
-  <div class="shields">${shield(S.returns,'Returns')}${shield(S.done.length,'Finished')}${shield(S.slain,'Slain')}</div>
-  <h2 class="rule">Abilities</h2><div class="sigils">${ABILITIES.map((a,i)=>`<button class="sigil ${has(i)?'on':''}" data-tip="${i}" aria-label="${a.name}, ${has(i)?'learned':'locked until '+plural(a.need,'return')}"><svg viewBox="0 0 40 40">${a.svg}</svg></button>`).join('')}</div>
-  <h2 class="rule">Relics</h2>${S.relics.map((r,i)=>{const open=v.l>=RELIC_LEVELS[i];return `<div class="relic ${open?'open':''}"><svg viewBox="0 0 24 24"><path d="M3 10c0-5 3-6 9-6s9 1 9 6v10H3zM3 11h18M10 9h4v5h-4z"/></svg>${r.claimed?`<div>${esc(r.name)}</div><span>Claimed</span>`:`<input maxlength="60" data-relic="${i}" aria-label="Relic for level ${RELIC_LEVELS[i]}" placeholder="A treat you want" value="${esc(r.name)}">${open&&r.name?`<button data-act="claim" data-v="${i}">Claim</button>`:`<span>Level ${RELIC_LEVELS[i]}</span>`}`}</div>`}).join('')}`;
-}
-function viewPits(){
-  $('pits').innerHTML=Array.from({length:slots()},(_,i)=>{const q=at(i);
-    return `<button class="pit" data-act="pit" data-v="${i}" aria-pressed="${i===sel&&tab==='quest'}"><span class="fire"></span><span class="plate"><b>${q?esc(q.name):'Unlit torch'}</b><span class="${q&&heat(q)<=.33?'warn':''}">${q?fireWord(q):'Start a quest'}</span></span></button>`}).join('');
-}
-function viewPage(){
-  document.querySelectorAll('.tabs .btn').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===tab));
-  $('page').innerHTML=tab==='records'?records():quest(at(sel));$('page').scrollTop=0;tick();
-}
-const err='<p class="err" id="err" role="alert"></p>';
-function quest(q){
-  const cur=active();
-  if(!q) return cur?`<h2>An unlit torch</h2><hr><p>You are at the fire for <i>${esc(cur.name)}</i>. Make camp there before you start something new.</p><button class="btn main" data-act="pit" data-v="${cur.slot}">Go to that fire</button>`
-   :`<h2>Light a new fire</h2><hr><p>Starting earns ${R.startXP} XP. Then every minute you work earns ${R.baseRate} XP, and a little more each time you come back.</p>
-   <form data-form="light"><label for="qname">Quest</label><input id="qname" maxlength="80" autocomplete="off" placeholder="Write the novel">
-   <label for="qstep">First small step</label><textarea id="qstep" rows="2" maxlength="240" placeholder="Describe the village in one paragraph"></textarea>${err}<button class="btn main">Light it and begin</button></form>`;
-  if(mode==='bury') return `<h2>Lay it to rest</h2><hr><p><i>${esc(q.name)}</i> will leave your fires and be kept in Records. This can’t be undone.</p>
-   <form data-form="bury"><label for="why">Why are you letting it go?</label><textarea id="why" rows="3" maxlength="240"></textarea>${err}<button class="btn main">Lay it to rest</button></form><div class="links"><button data-act="cancel">Keep it</button></div>`;
-  if(mode==='finish') return `<h2>Is it finished?</h2><hr><p><i>${esc(q.name)}</i> will move to Records and free its torch. You earn ${R.finishXP} XP${q.session?' plus this session':''}.</p><button class="btn main" data-act="finish">Yes, it is finished</button><div class="links"><button data-act="cancel">Not yet</button></div>`;
-  const links=`<div class="links"><button data-act="ask" data-v="finish">Finish quest</button><button data-act="ask" data-v="bury">Lay to rest</button></div>`;
-  const s=q.session,steps=q.steps||[];
-  const adder=`<form data-form="add"><label for="newstep">${q.note?'Add a step for later':'What is the next small step?'}</label><div class="row"><input id="newstep" maxlength="240" autocomplete="off"><button class="btn">Add</button></div><p class="err" id="adderr" role="alert"></p></form>`;
-  const plan=(steps.length?`<h3>Coming up</h3><ol class="log">${steps.map((t,i)=>`<li class="row"><span>${esc(t)}</span><button class="drop" data-act="drop" data-v="${i}" aria-label="Remove step: ${esc(t)}">Remove</button></li>`).join('')}</ol>`:'')+adder;
-  const past=q.log.length?`<h3>Steps done</h3><ul class="log">${q.log.slice(0,12).map(l=>`<li>${esc(l.note)}<small>${date(l.t)}</small></li>`).join('')}</ul>`:'';
-  if(s) return `<h2>${esc(q.name)}</h2><hr><p class="clock" id="clock" role="timer"></p><div id="toward"></div>
-   ${q.note?`<h3>Your step</h3><p class="step">${esc(q.note)}</p><button class="btn main" data-act="step">Step done</button>`:''}${plan}
-   <hr><form data-form="camp"><label for="next">Stopping? Say where to pick up</label><textarea id="next" rows="2" maxlength="240" placeholder="Small enough to do in ten minutes">${esc(q.note)}</textarea>${err}<button class="btn wide">Make camp</button></form>${links}${past}`;
-  const gap=Date.now()-q.campedAt,h=heat(q),d=Math.floor(gap/DAY),bonus=Math.min(R.dayBonusMax,d*R.dayBonus)+(h===0?R.creatureXP:0),rest=gap<R.restMinutes*MIN;
-  return `<h2>${esc(q.name)}</h2><hr><h3>You were about to</h3><p class="step">${esc(q.note)}</p>
-   <dl class="facts"><dt>Last here</dt><dd>${span(gap)} ago</dd><dt>Fire</dt><dd>${h?'Goes out in '+span(q.litAt+life()-Date.now()):'Out. The '+creature(q)+' has moved in.'}</dd><dt>Returns</dt><dd>${q.returns}</dd>
-   <dt>Reward</dt><dd>${(rest?rate(q,q.last):nextRate(q))+' XP a minute'}${!rest&&bonus?`, and ${bonus} more once you pass ${R.countsAfter} minutes`:''}</dd></dl>
-   ${cur?`<p>Make camp at <i>${esc(cur.name)}</i> before you return here.</p>`:`<button class="btn main" data-act="resume">Return to the fire</button>`}${links}
-   ${plan}${past}`;
-}
-function records(){
-  const list=(a,f,none)=>a.length?`<ul class="log">${a.map(f).join('')}</ul>`:`<p>${none}</p>`;
-  return `<h2>Records</h2><hr><dl class="facts"><dt>Time at the fire</dt><dd>${Math.floor(S.minutes/60)} h ${S.minutes%60} min</dd><dt>Returns</dt><dd>${S.returns}</dd><dt>Creatures slain</dt><dd>${S.slain}</dd><dt>Total XP</dt><dd>${S.xp}</dd></dl>
-  <h3>Finished</h3>${list(S.done,q=>`<li>${esc(q.name)}<small>${date(q.t)}, after ${plural(q.returns,'return')}</small></li>`,'Nothing yet.')}
-  <h3>Laid to rest</h3>${list(S.graves,q=>`<li>${esc(q.name)}<small>${date(q.t)}. ${esc(q.why)}</small></li>`,'Nothing yet.')}
-  <h3>Backup</h3><p>Everything is saved in this browser only.</p><div class="links"><button data-act="backup">Save a copy</button><button data-act="restore">Restore a copy</button></div>`;
-}
-function tick(){
-  const c=$('clock'),q=active();if(!c||!q)return;
-  const s=q.session,t=Math.floor((Date.now()-s.start)/1e3),m=minutes(s),tot=s.carried+m,p=n=>String(n).padStart(2,'0');
-  c.textContent=(t>=3600?Math.floor(t/3600)+':':'')+p(Math.floor(t/60)%60)+':'+p(t%60);
-  const h=t>=R.sessionCap*60?`This session has earned all it can (${R.sessionCap} minutes). Make camp.`
-    :!s.ret?`First session, ${rate(q,s)} XP a minute. Your first return pays ${nextRate(q)}.`
-    :s.counted||tot>=R.countsAfter?`This return counts. ${Math.round(m*rate(q,s))} XP so far, at ${rate(q,s)} a minute.`
-    :`<div class="bar"><i style="width:${Math.min(100,(s.carried*60+t)/(R.countsAfter*60)*100)}%"></i></div>${plural(R.countsAfter-tot,'minute')} at ${rate(q,s)} XP each until this return counts${s.cold?' and the '+creature(q)+' falls':''}.`;
-  if($('toward').innerHTML!==h)$('toward').innerHTML=h;
-}
-function render(){viewHero();viewPits();viewPage();placeFires()}
+<section><div class="wrap">
+<h2>Learn one part at a time</h2>
+<ul class="guides">
+<li><a href="blog/lighting-a-fire.html">Lighting a fire: one quest, one small step</a><p>How to start a quest, and how small the first step should be.</p></li>
+<li><a href="blog/making-camp.html">Making camp: how to stop so you can start again</a><p>Leave a note for next time, and why the game insists on it.</p></li>
+<li><a href="blog/coming-back.html">Coming back: how returns are counted and paid</a><p>The exact rates, bonuses and limits behind the main reward.</p></li>
+</ul>
+<p><a href="blog/">All nine guides</a></p>
+</div></section>
 
-/* ---------- Ability tooltip ---------- */
-let pinned=null;
-function showTip(el){
-  const i=+el.dataset.tip,a=ABILITIES[i],t=$('tip'),q=at(sel);let foot='';
-  if(!has(i))foot=`<p>Learned after ${plural(a.need,'return')}. ${a.need-S.returns} to go.</p>`;
-  else if(a.every)foot=!ready(i)?`<p>Ready again in ${span(S.used[i]+a.every-Date.now())}.</p>`:i===1&&(!q||q.session)?'<p>Select a resting fire first.</p>':`<button class="btn" data-act="use" data-v="${i}">${i===1?'Kindle this fire':'Raise the ward'}</button>`;
-  t.innerHTML=`<svg viewBox="0 0 40 40">${a.svg}</svg><h3>${a.name}</h3><small>${a.kind}</small><p>${a.text}</p>${foot}`;t.hidden=false;
-  const r=el.getBoundingClientRect(),b=t.getBoundingClientRect();
-  t.style.left=Math.max(10,Math.min(innerWidth-b.width-10,r.left))+'px';
-  t.style.top=(r.top-b.height-12>8?r.top-b.height-12:r.bottom+12)+'px';
-}
-function hideTip(force){if(force||pinned===null){pinned=null;$('tip').hidden=true}}
-document.addEventListener('mouseover',e=>{const s=e.target.closest('.sigil');if(s&&pinned===null)showTip(s)});
-document.addEventListener('mouseout',e=>{if(e.target.closest('.sigil'))hideTip()});
-document.addEventListener('focusin',e=>{const s=e.target.closest('.sigil');if(s&&pinned===null)showTip(s)});
-document.addEventListener('focusout',e=>{if(e.target.closest('.sigil'))hideTip()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip(true)});
-
-/* ---------- Events ---------- */
-function run(act,v){
-  const keep=['add','drop'].includes(act)?{text:$('next')?.value,top:$('page').scrollTop}:null;
-  if(A[act](v)===false)return;
-  if(!['tab','pit','ask','cancel','backup','restore'].includes(act))save();
-  render();
-  if(keep){if(keep.text)$('next').value=keep.text;$('page').scrollTop=keep.top}
-  const f=act==='step'&&!at(sel).note?'newstep':{ask:'why',add:'newstep'}[act];if(f&&$(f))$(f).focus({preventScroll:true});
-}
-document.addEventListener('click',e=>{
-  const s=e.target.closest('.sigil');
-  if(s){pinned=s.dataset.tip;showTip(s);return}
-  const b=e.target.closest('[data-act]');
-  if(!e.target.closest('.tip'))hideTip(true);
-  if(b)run(b.dataset.act,b.dataset.v);
-});
-document.addEventListener('submit',e=>{e.preventDefault();run(e.target.dataset.form)});
-document.addEventListener('change',e=>{
-  if(e.target.id==='who'){S.name=e.target.value.trim()||'Wanderer';e.target.value=S.name;save()}
-  if(e.target.dataset.relic){S.relics[e.target.dataset.relic].name=e.target.value.trim();save();if(level().l>=RELIC_LEVELS[e.target.dataset.relic])viewHero()}
-});
-$('file').addEventListener('change',async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  let s;try{s=JSON.parse(await f.text())}catch{}
-  if(!valid(s))return notice('Not restored','That file is not a Revenant backup.');
-  if(!confirm('Replace everything here with this backup?'))return;
-  S={...fresh(),...s};save();sel=S.quests[0]?.slot||0;render();notice('Restored');
-});
-addEventListener('storage',e=>{if(e.key===KEY){S=load();render()}});
-setInterval(tick,1000);
-setInterval(viewPitsSafe,MIN);
-function viewPitsSafe(){if(!document.activeElement?.closest?.('.pit')){viewPits();placeFires()}}
-
-/* ---------- The world: painted landscape and fires ---------- */
-const cv=$('world'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)');
-let W,H,VH,D,bg,fires=[];
-function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function noise(seed){const r=rng(seed),v=Array.from({length:512},r);return x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return v[i&511]*(1-u)+v[i+1&511]*u}}
-function paint(){
-  D=Math.min(2,devicePixelRatio||1);W=innerWidth;VH=innerHeight;H=W<=980?Math.min(VH,document.querySelector('.scene').offsetHeight*1.06):VH;cv.width=W*D;cv.height=VH*D;
-  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;
-  const c=bg.getContext('2d');c.scale(D,D);c.fillStyle='#0c0b08';c.fillRect(0,0,W,VH);const r=rng(11);
-  const lin=(y0,y1,...s)=>{const g=c.createLinearGradient(0,y0,0,y1);s.forEach(([o,k])=>g.addColorStop(o,k));return g};
-  const glow=(x,y,rad,k)=>{const g=c.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,k);g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)};
-  c.fillStyle=lin(0,H*.6,[0,'#18242f'],[.45,'#3b5563'],[.8,'#8d9893'],[1,'#d0a883']);c.fillRect(0,0,W,H);
-  for(let i=0;i<120;i++){c.fillStyle=`rgba(235,235,215,${r()*.6})`;c.fillRect(r()*W,r()*H*.28,1.3,1.3)}
-  const mx=W*.57,my=H*.24;glow(mx,my,H*.42,'rgba(233,225,196,.38)');c.fillStyle='#ece5cd';c.beginPath();c.arc(mx,my,H*.045,0,7);c.fill();
-  for(let i=0;i<46;i++){const x=r()*W,y=H*(.1+r()*.34),w=80+r()*260;c.save();c.translate(x,y);c.scale(1,.1);glow(0,0,w,`rgba(${r()>.5?'222,196,170':'60,84,98'},.17)`);c.restore()}
-  const ridge=(base,amp,freq,seed,fill)=>{const n=noise(seed);c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+3;x+=3){let y=0,a=1,f=freq;for(let k=0;k<6;k++){y+=(k<3?1-Math.abs(n(x*f+k*37)*2-1):n(x*f+k*37))*a;a*=.48;f*=2.1}c.lineTo(x,H*base-y*amp*H)}c.lineTo(W,H);c.closePath();c.fillStyle=fill;c.fill()};
-  ridge(.6,.2,.0024,21,lin(H*.25,H*.6,[0,'#5d7680'],[1,'#a59c8c']));
-  ridge(.65,.17,.0034,35,lin(H*.35,H*.65,[0,'#3f5863'],[1,'#7c8380']));
-  c.fillStyle=lin(H*.44,H*.63,[0,'rgba(205,180,150,0)'],[1,'rgba(205,180,150,.35)']);c.fillRect(0,H*.44,W,H*.2);
-  ridge(.69,.12,.005,52,lin(H*.45,H*.7,[0,'#2a3f48'],[1,'#4d5e5f']));
-  // ruined abbey
-  c.save();c.translate(W*.42,H*.665);const u=H/900*1.25;c.scale(u,u);
-  c.fillStyle=lin(-260,0,[0,'#1a2830'],[1,'#33433f']);
-  const arch=(x,y,w,h)=>{c.moveTo(x,y);c.lineTo(x,y-h*.55);c.quadraticCurveTo(x,y-h*.85,x+w/2,y-h);c.quadraticCurveTo(x+w,y-h*.85,x+w,y-h*.55);c.lineTo(x+w,y);c.closePath()};
-  c.beginPath();[[-150,20],[-150,-120],[-138,-128],[-132,-190],[-122,-196],[-116,-236],[-110,-196],[-98,-188],[-94,-150],[-70,-168],[-30,-222],[-4,-250],[14,-228],[26,-234],[44,-190],[60,-182],[66,-140],[88,-130],[92,-96],[120,-90],[126,-60],[168,-52],[172,20]].forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();
-  arch(-52,-28,86,168);arch(-126,-20,20,96);arch(80,-10,28,60);arch(132,-6,20,34);c.fill('evenodd');
-  c.strokeStyle='#24343a';c.lineWidth=5;c.beginPath();c.moveTo(-9,-28);c.lineTo(-9,-190);c.moveTo(-52,-105);c.quadraticCurveTo(-12,-120,-9,-160);c.quadraticCurveTo(-6,-120,34,-105);c.stroke();c.restore();
-  ridge(.735,.07,.008,77,lin(H*.6,H*.78,[0,'#22312f'],[1,'#1b2320']));
-  const pine=(x,y,h,k)=>{c.fillStyle=k;c.beginPath();c.moveTo(x,y-h);for(let i=1;i<=14;i++){const yy=y-h+h*i/14,w=h*.19*i/14*(.75+r()*.5);c.lineTo(x+w,yy);c.lineTo(x+w*.5,yy-h*.012)}c.lineTo(x,y);for(let i=14;i>=1;i--){const yy=y-h+h*i/14,w=h*.19*i/14*(.75+r()*.5);c.lineTo(x-w*.5,yy-h*.012);c.lineTo(x-w,yy)}c.fill()};
-  for(let i=0;i<46;i++){const e=r(),x=(i%2?1-e*e*.42:e*e*.36)*W;pine(x,H*(.71+r()*.05),H*(.09+r()*.17),['#1a2828','#1f302f','#15201f'][i%3])}
-  c.fillStyle=lin(H*.7,H,[0,'#25291f'],[.35,'#1c1c14'],[1,'#0c0b08']);c.beginPath();c.moveTo(0,H*.735);c.quadraticCurveTo(W*.5,H*.69,W,H*.74);c.lineTo(W,H);c.lineTo(0,H);c.fill();
-  for(let i=0;i<W*4;i++){const z=r(),x=r()*W,y=H*(.72+z*.28),l=(3+z*24)*(.5+r());c.strokeStyle=['#4a4b2e','#33361f','#5f5733','#27291a'][i&3]+(z<.3?'88':'aa');c.lineWidth=.6+z;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+(r()-.5)*4,y-l*.6,x+(r()-.5)*l*.7,y-l);c.stroke();
-    if(i%11===0){c.fillStyle=['#8a6a86','#a5838f','#b08a55'][i%3]+'99';for(let k=0;k<4;k++)c.fillRect(x+(r()-.5)*3,y-l+k*2.4,1+z*1.8,1+z*1.8)}}
-  const v=c.createRadialGradient(W/2,H*.5,H*.3,W/2,H*.5,Math.max(W,H)*.72);v.addColorStop(0,'transparent');v.addColorStop(1,'rgba(4,6,9,.75)');c.fillStyle=v;c.fillRect(0,0,W,H);
-  placeFires();
-}
-const blob=(()=>{const mk=(...s)=>{const e=document.createElement('canvas');e.width=e.height=64;const x=e.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);s.forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,64,64);return e};
-  return{hot:mk([0,'rgba(255,225,140,.95)'],[.4,'rgba(255,140,40,.5)'],[1,'rgba(200,40,0,0)']),red:mk([0,'rgba(255,110,30,.6)'],[.5,'rgba(190,40,8,.25)'],[1,'rgba(120,10,0,0)']),light:mk([0,'rgba(255,140,60,.55)'],[.45,'rgba(220,90,30,.18)'],[1,'rgba(160,50,10,0)']),smoke:mk([0,'rgba(170,175,175,.16)'],[1,'rgba(150,155,155,0)'])}})();
-function placeFires(){
-  const old=fires;
-  fires=[...document.querySelectorAll('.pit .fire')].map((e,i)=>{const b=e.getBoundingClientRect(),q=at(i);
-    return{x:b.left+b.width/2,y:b.bottom-26,q,h:q?heat(q):0,on:!!q?.session,p:old[i]?.p||[],k:Math.min(1,b.width/170)}});
-  if(still.matches)draw(1000);
-}
-function draw(t){
-  cx.setTransform(D,0,0,D,0,0);cx.drawImage(bg,0,0,W,VH);const any=fires.some(f=>f.on);
-  fires.forEach((f,i)=>{
-    const {x,y,k}=f,h=f.h,pow=h?(.45+h*.55)*(f.on?1.25:any?.8:1)*k:0,fl=1+Math.sin(t*.011+i*9)*.05+Math.sin(t*.027+i)*.04;
-    if(pow){cx.globalCompositeOperation='lighter';const w=330*pow*fl;cx.drawImage(blob.light,x-w,y-w*.42,w*2,w*.9);cx.drawImage(blob.light,x-w*.55,y-w*.65,w*1.1,w*1.1);cx.globalCompositeOperation='source-over'}
-    cx.save();cx.translate(x,y);cx.scale(k,k);
-    const stones=a=>{for(let s=0;s<13;s++){const g=s/13*6.283,sy=Math.sin(g);if((sy<0)!==a)continue;const sx=Math.cos(g)*47;cx.fillStyle=pow?(a?'#8a5a3c':'#40322a'):'#3f423f';cx.beginPath();cx.ellipse(sx,sy*13+5,8+s%3,6+s%2,s,0,7);cx.fill();cx.fillStyle='#0005';cx.beginPath();cx.ellipse(sx,sy*13+8,8,3.4,0,0,7);cx.fill()}};
-    stones(true);
-    if(f.q){cx.lineCap='round';[[-30,6,20,-9],[30,7,-20,-10],[-8,9,9,-17]].forEach(l=>{cx.strokeStyle='#17100c';cx.lineWidth=10;cx.beginPath();cx.moveTo(l[0],l[1]);cx.lineTo(l[2],l[3]);cx.stroke();cx.strokeStyle=pow?'#8c3f1a':'#5d5b57';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(l[0],l[1]-3);cx.lineTo(l[2],l[3]-3);cx.stroke()})}
-    cx.restore();
-    const cold=f.q&&!h;
-    if(pow||cold){
-      const step=still.matches?46:1;
-      for(let s=0;s<step;s++){
-        if(Math.random()<(cold?.06:.55+h*.4))f.p.push({x:(Math.random()-.5)*(cold?8:34),y:0,a:0,l:cold?160:28+Math.random()*26,s:cold?12:13+Math.random()*13,w:Math.random()*7});
-        f.p=f.p.filter(p=>++p.a<p.l);
-        for(const p of f.p){p.y-=cold?.45:(1.1+h*1.1)*(1+p.a/p.l);p.x+=cold?Math.sin(p.a*.03+p.w)*.2:-p.x*.035+Math.sin(p.a*.16+p.w)*.35}
-      }
-      if(!cold)cx.globalCompositeOperation='lighter';
-      for(const p of f.p){const q=p.a/p.l,z=(cold?p.s*(1+q*3):p.s*(1.25-q)*(.7+pow*.6))*k;cx.globalAlpha=Math.min(1,p.a/6)*(1-q);cx.drawImage(cold?blob.smoke:q>.5?blob.red:blob.hot,x+p.x*k-z,y+(p.y-3)*k-z*1.35,z*2,z*2.7)}
-      if(pow&&f.on)for(let s=0;s<7;s++){const q=(t*.00022+s*.37)%1;cx.globalAlpha=1-q;cx.fillStyle='#ffb35e';cx.fillRect(x+Math.sin(q*9+s*2)*26,y-30-q*170,2,2)}
-      cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
-    }
-    cx.save();cx.translate(x,y);cx.scale(k,k);stones(false);cx.restore();
-    // something circles a dying fire
-    if(f.q&&h<=.33&&(t+i*1700)%5200>170){const near=!h,ex=x+(near?Math.sin(t*.0004+i)*10:Math.sin(t*.00025+i*2)*78)*k,ey=y-(near?52:64)*k,g=near?1:.65;
-      if(near){cx.fillStyle='rgba(5,6,7,.82)';cx.beginPath();cx.moveTo(ex-50*k,ey+52*k);cx.quadraticCurveTo(ex-38*k,ey-6*k,ex-17*k,ey-15*k);cx.lineTo(ex-21*k,ey-38*k);cx.lineTo(ex-5*k,ey-20*k);cx.lineTo(ex+6*k,ey-20*k);cx.lineTo(ex+21*k,ey-38*k);cx.lineTo(ex+18*k,ey-14*k);cx.quadraticCurveTo(ex+40*k,ey-4*k,ex+50*k,ey+52*k);cx.fill()}
-      cx.save();cx.shadowColor='#b8ffdc';cx.shadowBlur=12;cx.fillStyle=`rgba(200,255,225,${g})`;[-7,7].forEach(d=>{cx.beginPath();cx.ellipse(ex+d*k,ey,3.4*k,2*k,d>0?-.25:.25,0,7);cx.fill()});cx.restore()}
-  });
-}
-let lastT=0;
-function loop(t){requestAnimationFrame(loop);if(still.matches||t-lastT<15)return;lastT=t;draw(t)}
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(paint,120)});
-addEventListener('scroll',()=>placeFires(),{passive:true});
-render();paint();requestAnimationFrame(loop);
-</script>
+<section class="closing"><div class="wrap">
+<h2>Which one have you been avoiding?</h2>
+<p>Start with that. The first step only has to be small enough to do now.</p>
+<p class="actions"><a class="btn primary" href="app/">Open your quests</a></p>
+</div></section>
+</main>
+<footer class="site"><div class="wrap">
+<p>Your quests stay in your browser.</p>
+<nav aria-label="Footer"><a href="app/">Open your quests</a><a href="blog/">Guides</a><a href="about.html">About</a></nav>
+</div></footer>
 </body>
 </html>

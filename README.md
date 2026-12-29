@@ -19,7 +19,7 @@ now and then. **Restore a copy** opens that file in any browser.
 
 ## Run locally
 
-Open `index.html`. There is no build step and there are no dependencies.
+Open `app/index.html` for the game, or `index.html` for the site around it. There is no build step and there are no dependencies.
 A local copy and the website keep separate quests.
 
-The numbers behind the game are at the top of the script, in `R`.
+The numbers behind the game are at the top of the script in `app/index.html`, in `R`.
